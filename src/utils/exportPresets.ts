@@ -17,7 +17,7 @@ export const EXPORT_PRESETS: Record<
 > = {
   [ExportPreset.Highest]: {
     label: 'Highest quality',
-    detail: 'PNG 3x, largest file',
+    detail: 'PNG 3x',
     options: { format: 'png', quality: 1, scale: 3 },
   },
   [ExportPreset.High]: {
