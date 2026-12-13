@@ -99,6 +99,7 @@ export interface ExportOptions {
   format: 'png' | 'jpg';
   quality: number;
   scale: number;
+  colors?: number;
 }
 
 export interface LocalStorageService {

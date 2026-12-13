@@ -3,8 +3,7 @@ import { ExportOptions } from '@/types';
 export const ExportPreset = {
   Highest: 'highest',
   High: 'high',
-  Compact: 'compact',
-  Smallest: 'smallest',
+  Small: 'small',
 } as const;
 
 export type ExportPreset = (typeof ExportPreset)[keyof typeof ExportPreset];
@@ -13,7 +12,11 @@ export const DEFAULT_EXPORT_PRESET: ExportPreset = ExportPreset.Highest;
 
 export const EXPORT_PRESETS: Record<
   ExportPreset,
-  { label: string; detail: string; options: Pick<ExportOptions, 'format' | 'quality' | 'scale'> }
+  {
+    label: string;
+    detail: string;
+    options: Pick<ExportOptions, 'format' | 'quality' | 'scale' | 'colors'>;
+  }
 > = {
   [ExportPreset.Highest]: {
     label: 'Highest quality',
@@ -25,15 +28,10 @@ export const EXPORT_PRESETS: Record<
     detail: 'PNG 2x',
     options: { format: 'png', quality: 1, scale: 2 },
   },
-  [ExportPreset.Compact]: {
-    label: 'Compact',
-    detail: 'JPG 2x',
-    options: { format: 'jpg', quality: 0.9, scale: 2 },
-  },
-  [ExportPreset.Smallest]: {
-    label: 'Smallest',
-    detail: 'JPG 1x',
-    options: { format: 'jpg', quality: 0.85, scale: 1 },
+  [ExportPreset.Small]: {
+    label: 'Small file',
+    detail: 'PNG 2x, 256 colors',
+    options: { format: 'png', quality: 1, scale: 2, colors: 256 },
   },
 };
 

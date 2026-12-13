@@ -1,4 +1,5 @@
 import html2canvas from 'html2canvas';
+import UPNG from 'upng-js';
 import { ExportService, ExportOptions } from '@/types';
 
 const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
@@ -20,6 +21,28 @@ const createFilename = (title?: string, format: string = 'png'): string => {
     ? `fretboard-${sanitizedTitle}-${dateStr}.${format}`
     : `fretboard-${dateStr}.${format}`;
 };
+
+const encodePalettePng = (canvas: HTMLCanvasElement, colors: number): Blob => {
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas 2D context is not available');
+
+  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+  const png = UPNG.encode([data.buffer as ArrayBuffer], canvas.width, canvas.height, colors);
+  return new Blob([png], { type: 'image/png' });
+};
+
+const canvasToBlob = (
+  canvas: HTMLCanvasElement,
+  { format, quality }: Pick<ExportOptions, 'format' | 'quality'>
+): Promise<Blob> =>
+  new Promise((resolve, reject) => {
+    const isJpg = format === 'jpg';
+    canvas.toBlob(
+      result => (result ? resolve(result) : reject(new Error('Failed to create image blob'))),
+      isJpg ? 'image/jpeg' : 'image/png',
+      isJpg ? quality : undefined
+    );
+  });
 
 export const exportService: ExportService = {
   exportToImage: async (
@@ -229,14 +252,9 @@ export const exportService: ExportService = {
 
       document.body.removeChild(exportWrapper);
 
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        const isJpg = finalOptions.format === 'jpg';
-        canvas.toBlob(
-          result => (result ? resolve(result) : reject(new Error('Failed to create image blob'))),
-          isJpg ? 'image/jpeg' : 'image/png',
-          isJpg ? finalOptions.quality : undefined
-        );
-      });
+      const blob = finalOptions.colors
+        ? encodePalettePng(canvas, finalOptions.colors)
+        : await canvasToBlob(canvas, finalOptions);
 
       const link = document.createElement('a');
       link.download = createFilename(title, finalOptions.format);
