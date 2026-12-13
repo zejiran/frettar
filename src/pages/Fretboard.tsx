@@ -151,19 +151,19 @@ export const Fretboard: React.FC = () => {
     setPreviousTitle('');
   }, []);
 
-  const handleExport = useCallback(async () => {
-    try {
-      await exportService.exportToImage(fretboardRef, EXPORT_PRESETS[exportPreset].options, title);
-    } catch (error) {
-      console.error('Export failed:', error);
-      alert('Failed to export image. Please try again.');
-    }
-  }, [title, exportPreset]);
-
-  const handleExportPresetChange = useCallback((preset: ExportPreset) => {
-    setExportPreset(preset);
-    saveExportPreset(preset);
-  }, []);
+  const handleExport = useCallback(
+    async (preset: ExportPreset) => {
+      setExportPreset(preset);
+      saveExportPreset(preset);
+      try {
+        await exportService.exportToImage(fretboardRef, EXPORT_PRESETS[preset].options, title);
+      } catch (error) {
+        console.error('Export failed:', error);
+        alert('Failed to export image. Please try again.');
+      }
+    },
+    [title]
+  );
 
   const handleScrollToHistory = useCallback(() => {
     historyPanelRef.current?.scrollIntoView({
@@ -336,7 +336,6 @@ export const Fretboard: React.FC = () => {
           onClear={handleClear}
           onExport={handleExport}
           exportPreset={exportPreset}
-          onExportPresetChange={handleExportPresetChange}
           onToggleHistory={handleScrollToHistory}
           title={title}
           onTitleChange={handleTitleChange}

@@ -1,14 +1,17 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ControlsProps } from '@/types';
-import { Palette, Save, Trash2, Download, History, Sparkles } from 'lucide-react';
+import {
+  Palette,
+  Save,
+  Trash2,
+  Download,
+  History,
+  Sparkles,
+  Check,
+  ChevronDown,
+} from 'lucide-react';
 import { EXPORT_PRESETS, ExportPreset } from '@/utils/exportPresets';
 import { AudioControls } from './AudioControls';
-import { Dropdown } from './Dropdown';
-
-const exportPresetOptions = Object.values(ExportPreset).map(preset => ({
-  value: preset,
-  label: EXPORT_PRESETS[preset].label,
-}));
 
 interface ExtendedControlsProps extends ControlsProps {
   title?: string;
@@ -22,7 +25,6 @@ export const Controls: React.FC<ExtendedControlsProps> = ({
   onClear,
   onExport,
   exportPreset,
-  onExportPresetChange,
   onToggleHistory,
   title = '',
   onTitleChange,
@@ -37,6 +39,34 @@ export const Controls: React.FC<ExtendedControlsProps> = ({
   noteDuration,
   onDurationChange,
 }) => {
+  const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isExportMenuOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(event.target as Node)) {
+        setIsExportMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsExportMenuOpen(false);
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isExportMenuOpen]);
+
+  const handleExportPresetSelect = (preset: ExportPreset) => {
+    setIsExportMenuOpen(false);
+    onExport(preset);
+  };
+
   const handleColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onColorChange(e.target.value);
   };
@@ -150,25 +180,46 @@ export const Controls: React.FC<ExtendedControlsProps> = ({
                 Save
               </button>
 
-              <button
-                onClick={onExport}
-                className="flex items-center justify-center gap-1 md:gap-2 px-3 md:px-5 py-2 md:py-3 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-xl hover:from-green-700 hover:to-green-800 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 text-sm md:text-base"
-                title="Download fretboard image using the selected export quality"
-              >
-                <Download className="w-4 h-4 md:w-5 md:h-5" />
-                Export
-              </button>
+              <div className="relative" ref={exportMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsExportMenuOpen(isOpen => !isOpen)}
+                  aria-haspopup="menu"
+                  aria-expanded={isExportMenuOpen}
+                  className="w-full h-full flex items-center justify-center gap-1 md:gap-2 px-3 md:px-5 py-2 md:py-3 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-xl hover:from-green-700 hover:to-green-800 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 text-sm md:text-base"
+                  title="Choose an export quality and download the fretboard image"
+                >
+                  <Download className="w-4 h-4 md:w-5 md:h-5" />
+                  Export
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${
+                      isExportMenuOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {isExportMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 z-50 mt-2 w-72 bg-white border border-gray-200 rounded-xl shadow-2xl py-1"
+                  >
+                    {Object.values(ExportPreset).map(preset => (
+                      <button
+                        key={preset}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleExportPresetSelect(preset)}
+                        className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left text-sm text-gray-900 hover:bg-green-50 transition-colors duration-150"
+                      >
+                        <span>{EXPORT_PRESETS[preset].label}</span>
+                        {preset === exportPreset && (
+                          <Check className="w-4 h-4 text-green-600 shrink-0" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-            <Dropdown
-              className="w-full md:w-72"
-              label="Export quality"
-              value={exportPreset}
-              options={exportPresetOptions}
-              onChange={value => {
-                const preset = exportPresetOptions.find(option => option.value === value);
-                if (preset) onExportPresetChange(preset.value);
-              }}
-            />
           </div>
         </div>
 

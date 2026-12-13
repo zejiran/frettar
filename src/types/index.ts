@@ -57,9 +57,8 @@ export interface ControlsProps {
   onColorChange: (color: string) => void;
   onSave: () => void;
   onClear: () => void;
-  onExport: () => void;
+  onExport: (preset: ExportPreset) => void;
   exportPreset: ExportPreset;
-  onExportPresetChange: (preset: ExportPreset) => void;
   onToggleHistory: () => void;
   title?: string;
   onTitleChange?: (title: string) => void;
