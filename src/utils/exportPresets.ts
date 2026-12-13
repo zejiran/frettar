@@ -13,22 +13,26 @@ export const DEFAULT_EXPORT_PRESET: ExportPreset = ExportPreset.Highest;
 
 export const EXPORT_PRESETS: Record<
   ExportPreset,
-  { label: string; options: Pick<ExportOptions, 'format' | 'quality' | 'scale'> }
+  { label: string; detail: string; options: Pick<ExportOptions, 'format' | 'quality' | 'scale'> }
 > = {
   [ExportPreset.Highest]: {
-    label: 'Highest quality (PNG 3x, largest file)',
+    label: 'Highest quality',
+    detail: 'PNG 3x, largest file',
     options: { format: 'png', quality: 1, scale: 3 },
   },
   [ExportPreset.High]: {
-    label: 'High quality (PNG 2x)',
+    label: 'High quality',
+    detail: 'PNG 2x',
     options: { format: 'png', quality: 1, scale: 2 },
   },
   [ExportPreset.Compact]: {
-    label: 'Compact (JPG 2x)',
+    label: 'Compact',
+    detail: 'JPG 2x',
     options: { format: 'jpg', quality: 0.9, scale: 2 },
   },
   [ExportPreset.Smallest]: {
-    label: 'Smallest (JPG 1x)',
+    label: 'Smallest',
+    detail: 'JPG 1x',
     options: { format: 'jpg', quality: 0.85, scale: 1 },
   },
 };

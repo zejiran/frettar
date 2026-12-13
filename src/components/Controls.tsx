@@ -210,7 +210,12 @@ export const Controls: React.FC<ExtendedControlsProps> = ({
                         onClick={() => handleExportPresetSelect(preset)}
                         className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left text-sm text-gray-900 hover:bg-green-50 transition-colors duration-150"
                       >
-                        <span>{EXPORT_PRESETS[preset].label}</span>
+                        <span>
+                          {EXPORT_PRESETS[preset].label}{' '}
+                          <span className="text-xs italic text-gray-500">
+                            ({EXPORT_PRESETS[preset].detail})
+                          </span>
+                        </span>
                         {preset === exportPreset && (
                           <Check className="w-4 h-4 text-green-600 shrink-0" />
                         )}
