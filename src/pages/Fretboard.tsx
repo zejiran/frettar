@@ -8,6 +8,12 @@ import { TuningControls } from '@/components/TuningControls';
 import { FretboardState, FretPosition, SavedConfiguration, TuningConfig } from '@/types';
 import { audioService } from '@/utils/audioService';
 import { exportService } from '@/utils/export';
+import {
+  EXPORT_PRESETS,
+  ExportPreset,
+  loadExportPreset,
+  saveExportPreset,
+} from '@/utils/exportPresets';
 import { localStorageService } from '@/utils/localStorage';
 import { musicTheoryService } from '@/utils/musicTheory';
 import { DEFAULT_TUNING } from '@/utils/tuningPresets';
@@ -31,6 +37,7 @@ export const Fretboard: React.FC = () => {
   const [isUndoDialogVisible, setIsUndoDialogVisible] = useState(false);
   const [previousFretboardState, setPreviousFretboardState] = useState<FretboardState>({});
   const [previousTitle, setPreviousTitle] = useState<string>('');
+  const [exportPreset, setExportPreset] = useState<ExportPreset>(loadExportPreset);
 
   const fretboardRef = useRef<HTMLDivElement>(null);
   const historyPanelRef = useRef<HTMLDivElement>(null);
@@ -146,12 +153,17 @@ export const Fretboard: React.FC = () => {
 
   const handleExport = useCallback(async () => {
     try {
-      await exportService.exportToImage(fretboardRef, {}, title);
+      await exportService.exportToImage(fretboardRef, EXPORT_PRESETS[exportPreset].options, title);
     } catch (error) {
       console.error('Export failed:', error);
       alert('Failed to export image. Please try again.');
     }
-  }, [title]);
+  }, [title, exportPreset]);
+
+  const handleExportPresetChange = useCallback((preset: ExportPreset) => {
+    setExportPreset(preset);
+    saveExportPreset(preset);
+  }, []);
 
   const handleScrollToHistory = useCallback(() => {
     historyPanelRef.current?.scrollIntoView({
@@ -323,6 +335,8 @@ export const Fretboard: React.FC = () => {
           onSave={handleSave}
           onClear={handleClear}
           onExport={handleExport}
+          exportPreset={exportPreset}
+          onExportPresetChange={handleExportPresetChange}
           onToggleHistory={handleScrollToHistory}
           title={title}
           onTitleChange={handleTitleChange}

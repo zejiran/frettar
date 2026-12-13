@@ -1,7 +1,14 @@
 import React from 'react';
 import { ControlsProps } from '@/types';
 import { Palette, Save, Trash2, Download, History, Sparkles } from 'lucide-react';
+import { EXPORT_PRESETS, ExportPreset } from '@/utils/exportPresets';
 import { AudioControls } from './AudioControls';
+import { Dropdown } from './Dropdown';
+
+const exportPresetOptions = Object.values(ExportPreset).map(preset => ({
+  value: preset,
+  label: EXPORT_PRESETS[preset].label,
+}));
 
 interface ExtendedControlsProps extends ControlsProps {
   title?: string;
@@ -14,6 +21,8 @@ export const Controls: React.FC<ExtendedControlsProps> = ({
   onSave,
   onClear,
   onExport,
+  exportPreset,
+  onExportPresetChange,
   onToggleHistory,
   title = '',
   onTitleChange,
@@ -144,12 +153,22 @@ export const Controls: React.FC<ExtendedControlsProps> = ({
               <button
                 onClick={onExport}
                 className="flex items-center justify-center gap-1 md:gap-2 px-3 md:px-5 py-2 md:py-3 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-xl hover:from-green-700 hover:to-green-800 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 text-sm md:text-base"
-                title="Download fretboard as PNG image"
+                title="Download fretboard image using the selected export quality"
               >
                 <Download className="w-4 h-4 md:w-5 md:h-5" />
                 Export
               </button>
             </div>
+            <Dropdown
+              className="w-full md:w-72"
+              label="Export quality"
+              value={exportPreset}
+              options={exportPresetOptions}
+              onChange={value => {
+                const preset = exportPresetOptions.find(option => option.value === value);
+                if (preset) onExportPresetChange(preset.value);
+              }}
+            />
           </div>
         </div>
 

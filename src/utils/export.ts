@@ -229,19 +229,24 @@ export const exportService: ExportService = {
 
       document.body.removeChild(exportWrapper);
 
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        const isJpg = finalOptions.format === 'jpg';
+        canvas.toBlob(
+          result => (result ? resolve(result) : reject(new Error('Failed to create image blob'))),
+          isJpg ? 'image/jpeg' : 'image/png',
+          isJpg ? finalOptions.quality : undefined
+        );
+      });
+
       const link = document.createElement('a');
-
       link.download = createFilename(title, finalOptions.format);
-
-      if (finalOptions.format === 'jpg') {
-        link.href = canvas.toDataURL('image/jpeg', finalOptions.quality);
-      } else {
-        link.href = canvas.toDataURL('image/png');
-      }
+      const objectUrl = URL.createObjectURL(blob);
+      link.href = objectUrl;
 
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     } catch (error) {
       console.error('Export failed:', error);
       throw new Error('Failed to export fretboard image');

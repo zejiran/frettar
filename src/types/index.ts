@@ -1,3 +1,4 @@
+import type { ExportPreset } from '@/utils/exportPresets';
 export interface FretPosition {
   string: number;
   fret: number;
@@ -57,6 +58,8 @@ export interface ControlsProps {
   onSave: () => void;
   onClear: () => void;
   onExport: () => void;
+  exportPreset: ExportPreset;
+  onExportPresetChange: (preset: ExportPreset) => void;
   onToggleHistory: () => void;
   title?: string;
   onTitleChange?: (title: string) => void;
